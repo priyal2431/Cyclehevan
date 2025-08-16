@@ -110,6 +110,8 @@ public function showForgotForm()
 
         $otp = rand(100000, 999999);
 
+        //priyal
+
         // Save OTP in session
         Session::put('otp', $otp);
         Session::put('reset_email', $request->email);
