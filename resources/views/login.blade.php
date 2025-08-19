@@ -21,13 +21,11 @@
     }
 
     .illustration {
-      /* background: linear-gradient(to bottom right, #c3ecf5, #f5f7fa); */
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 2rem;
     }
-
 
     .illustration img {
       max-width: 100%;
@@ -79,9 +77,8 @@
       <div class="col-md-6 d-flex align-items-center justify-content-center">
         <div class="login-form w-100" style="max-width: 400px;">
           <h2 class="mb-4 text-center text-primary fw-bold">Welcome Back</h2>
-          <form action="{{ route('login') }}" method="POST">
+          <form action="{{ url('login') }}" method="POST">
             @csrf
-
             <div class="mb-3">
               <label for="email" class="form-label">Email address</label>
               <input type="email" name="email" class="form-control shadow-sm @error('email') is-invalid @enderror"
@@ -92,7 +89,6 @@
               </div>
               @enderror
             </div>
-
             <div class="mb-3">
               <label for="password" class="form-label d-flex justify-content-between">
                 <span>Password</span>

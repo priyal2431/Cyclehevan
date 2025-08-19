@@ -15,28 +15,34 @@
             background: linear-gradient(to right, #f9f9f9, #e1f7f5);
             font-family: 'Segoe UI', sans-serif;
         }
+
         .navbar {
             background-color: #ffffffd9;
             backdrop-filter: blur(10px);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
+
         .hero-section {
             background: linear-gradient(to right, #f5f7fa, #c3ecf5);
             padding: 60px 0;
         }
+
         .hero-img {
             max-width: 100%;
             height: auto;
         }
+
         .card {
             border: none;
             border-radius: 1rem;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
             transition: transform 0.3s ease;
         }
+
         .card:hover {
             transform: translateY(-5px);
         }
+
         footer {
             background-color: #f1f1f1;
             padding: 30px 0;
@@ -58,19 +64,24 @@
                 <ul class="navbar-nav">
                     <li class="nav-item"><a class="nav-link active" href="{{ route('home') }}">Home</a></li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="bicyclesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Bicycles
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="bicyclesDropdown">
-                            @foreach($categories as $category)
-                                <li>
-                                    <a class="dropdown-item" href="{{ route('category.show', $category->slug) }}">
-                                        {{ $category->name }}
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </li>
+    <a class="nav-link dropdown-toggle" href="#" id="bicyclesDropdown" 
+       role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        Bicycles
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="bicyclesDropdown">
+        @forelse($categories as $category)
+            <li>
+                <a class="dropdown-item" href="{{ route('category.show', $category->slug) }}">
+                    {{ $category->name }}
+                </a>
+            </li>
+        @empty
+            <li><span class="dropdown-item-text text-muted">No categories</span></li>
+        @endforelse
+    </ul>
+</li>
+
+                    <li class="nav-item"><a class="nav-link active" href="{{ url('contact') }}">Contact Us</a></li>
                     <li class="nav-item"><a class="nav-link active" href="{{ url('/login') }}">Login</a></li>
                     <li class="nav-item"><a class="nav-link active" href="{{ url('/sign-up') }}">Sign Up</a></li>
                 </ul>
@@ -89,5 +100,5 @@
     </footer>
 
 </body>
+
 </html>
-        

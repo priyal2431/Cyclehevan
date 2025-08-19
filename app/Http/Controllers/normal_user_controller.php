@@ -35,68 +35,68 @@ class normal_user_controller extends Controller
 
 
     public function sign_up(Request $request)
-{
-    // Validation rules
-    $validator = Validator::make($request->all(), [
-        'name' => 'required|string|max:255',
-        'email' => 'required|email|unique:registers,email',
-        'phone' => 'required|string|max:20',
-        'address' => 'required|string|max:500',
-        'city' => 'required|string|max:100',
-        'state' => 'required|string|max:100',
-        'pincode' => 'required|string|max:10',
-        'gender' => 'required|in:male,female,other',
-        'profile' => 'nullable|image|max:2048', 
-        'password' => 'required|string|min:6|confirmed', 
-    ]);
+    {
+        // Validation rules
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:registers,email',
+            'phone' => 'required|string|max:20',
+            'address' => 'required|string|max:500',
+            'city' => 'required|string|max:100',
+            'state' => 'required|string|max:100',
+            'pincode' => 'required|string|max:10',
+            'gender' => 'required|in:male,female,other',
+            'profile' => 'nullable|image|max:2048',
+            'password' => 'required|string|min:6|confirmed',
+        ]);
 
-    if ($validator->fails()) {
-        return redirect()->back()->withErrors($validator)->withInput();
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        // Handle profile photo upload
+        $profilePath = null;
+        if ($request->hasFile('profile')) {
+            $profilePath = $request->file('profile')->store('profiles', 'public');
+        }
+
+        $user = Register::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'mobile' => $request->phone,
+            'address' => $request->address,
+            'city' => $request->city,
+            'state' => $request->state,
+            'pincode' => $request->pincode,
+            'gender' => $request->gender,
+            'profile_photos' => $profilePath,
+            'password' => Hash::make($request->password),
+            'verification_token' => Str::random(64),
+            'is_verified' => false,
+            'user_type' => 'user',
+        ]);
+        Mail::to($user->email)->send(new VerifyEmail($user));
+        return redirect('/login')->with('success', 'Account created successfully! Please verify your email.');
     }
 
-    // Handle profile photo upload
-    $profilePath = null;
-    if ($request->hasFile('profile')) {
-        $profilePath = $request->file('profile')->store('profiles', 'public');
+
+    public function verifyEmail($token)
+    {
+        $user = Register::where('verification_token', $token)->first();
+
+        if (!$user) {
+            return redirect('/login')->with('error', 'Invalid verification token.');
+        }
+
+        $user->is_verified = true;
+        $user->verification_token = null; // Clear token after verification
+        $user->verified_at = now();
+        $user->save();
+
+        return redirect('/login')->with('success', 'Email verified successfully! You can now login.');
     }
 
-    $user = Register::create([
-        'name' => $request->name,
-        'email' => $request->email,
-        'mobile' => $request->phone,
-        'address' => $request->address,
-        'city' => $request->city,
-        'state' => $request->state,
-        'pincode' => $request->pincode,
-        'gender' => $request->gender,
-        'profile_photos' => $profilePath,
-        'password' => Hash::make($request->password),
-        'verification_token' => Str::random(64),
-        'is_verified' => false,
-        'user_type' => 'user',
-    ]);
-    Mail::to($user->email)->send(new VerifyEmail($user));
-    return redirect('/login')->with('success', 'Account created successfully! Please verify your email.');
-}
-
-
-public function verifyEmail($token)
-{
-    $user = Register::where('verification_token', $token)->first();
-
-    if (!$user) {
-        return redirect('/login')->with('error', 'Invalid verification token.');
-    }
-
-    $user->is_verified = true;
-    $user->verification_token = null; // Clear token after verification
-    $user->verified_at = now();
-    $user->save();
-
-    return redirect('/login')->with('success', 'Email verified successfully! You can now login.');
-}
-
-public function showForgotForm()
+    public function showForgotForm()
     {
         return view('forgot_password');
     }
@@ -110,7 +110,6 @@ public function showForgotForm()
 
         $otp = rand(100000, 999999);
 
-        //priyal
 
         // Save OTP in session
         Session::put('otp', $otp);
@@ -119,7 +118,7 @@ public function showForgotForm()
         // Send Email
         Mail::raw("Your OTP code is: $otp", function ($message) use ($request) {
             $message->to($request->email)
-                    ->subject('Password Reset OTP');
+                ->subject('Password Reset OTP');
         });
 
         return redirect()->route('forgot.password.otp')->with('success', 'OTP sent to your email.');
@@ -225,7 +224,7 @@ public function showForgotForm()
             'pin' => 'required|digits:6',
             'gender' => 'required|in:Male,Female,Other',
             'profile_picture' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
-            
+
         ], [
             'password.regex' => 'Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character (!@#$%^&*~`).',
         ]);
@@ -274,9 +273,12 @@ public function showForgotForm()
         // Store in DB
         Contact::create($request->only(['name', 'email', 'subject', 'message']));
 
-        return back()->with('success', 'Thanks! Your message has been sent.');
+        // Redirect to welcome (home) page with success message
+        return redirect()->route('home')->with('success', 'Thanks! Your message has been sent.');
     }
 
+
+    // Guest homepage
     public function index()
     {
         $banner = Banner::first();
@@ -286,6 +288,17 @@ public function showForgotForm()
         return view('welcome', compact('banner', 'categories', 'products'));
     }
 
+    // After-login homepage
+    public function indexProduct()
+    {
+        $banner = Banner::first();
+        $categories = Category::all();
+        $products = Product::take(4)->get();
+
+        return view('after-login-index', compact('banner', 'categories', 'products'));
+    }
+
+    // Guest category page
     public function showCategory($slug)
     {
         $category = Category::where('slug', $slug)
@@ -294,7 +307,125 @@ public function showForgotForm()
 
         $categories = Category::all();
         $products = $category->products;
+        $banner = Banner::first();
 
-        return view('product', compact('category', 'categories', 'products'));
+        return view('product', compact('category', 'categories', 'products', 'banner'));
+    }
+
+    // After-login category page
+    public function showCategoryAfterLogin($slug)
+    {
+        $category = Category::where('slug', $slug)
+            ->with('products')
+            ->firstOrFail();
+
+        $categories = Category::all();
+        $products = $category->products;
+        $banner = Banner::first();
+
+        return view('after-login-product', compact('category', 'categories', 'products', 'banner'));
+    }
+// Add to Cart
+    public function add_to_cart($id)
+    {
+        $product = Product::findOrFail($id);
+
+        $cart = session()->get('cart', []);
+
+        if (isset($cart[$id])) {
+            $cart[$id]['quantity']++;
+        } else {
+            $cart[$id] = [
+                "name" => $product->name,
+                "price" => $product->price,
+                "image" => $product->image,
+                "quantity" => 1
+            ];
+        }
+
+        session()->put('cart', $cart);
+
+        return back()->with('success', 'Product added to cart!');
+    }
+
+    // Add to Wishlist
+    public function add_to_wishlist($id)
+    {
+        $product = Product::findOrFail($id);
+
+        $wishlist = session()->get('wishlist', []);
+
+        if (!isset($wishlist[$id])) {
+            $wishlist[$id] = [
+                "name" => $product->name,
+                "price" => $product->price,
+                "image" => $product->image
+            ];
+        }
+
+        session()->put('wishlist', $wishlist);
+
+        return back()->with('success', 'Product added to wishlist!');
+    }
+
+    // Show Cart Page
+    public function view_cart()
+    {
+        $cart = session()->get('cart', []);   // safe default
+        return view('cart', compact('cart'));
+    }
+
+    // Show Wishlist Page
+    public function view_wishlist()
+    {
+        $wishlist = session()->get('wishlist', []);  // safe default
+        return view('wishlist', compact('wishlist'));
+    }
+
+    // Remove from Cart
+    public function remove_from_cart($id)
+    {
+        $cart = session()->get('cart', []);
+        if (isset($cart[$id])) {
+            unset($cart[$id]);
+            session()->put('cart', $cart);
+        }
+        return back()->with('success', 'Product removed from cart!');
+    }
+
+    // Remove from Wishlist
+    public function remove_from_wishlist($id)
+    {
+        $wishlist = session()->get('wishlist', []);
+        if (isset($wishlist[$id])) {
+            unset($wishlist[$id]);
+            session()->put('wishlist', $wishlist);
+        }
+        return back()->with('success', 'Product removed from wishlist!');
+    }
+
+    // Increase Quantity
+    public function increase($id)
+    {
+        $cart = session()->get('cart', []);
+        if (isset($cart[$id])) {
+            $cart[$id]['quantity']++;
+            session()->put('cart', $cart);
+        }
+        return back();
+    }
+
+    // Decrease Quantity
+    public function decrease($id)
+    {
+        $cart = session()->get('cart', []);
+        if (isset($cart[$id]) && $cart[$id]['quantity'] > 1) {
+            $cart[$id]['quantity']--;
+        } elseif (isset($cart[$id])) {
+            unset($cart[$id]); // if quantity reaches 0, remove item
+        }
+        session()->put('cart', $cart);
+
+        return back();
     }
 }

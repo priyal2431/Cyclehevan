@@ -10,23 +10,24 @@ use Illuminate\Routing\Controller as BaseController;
 class Controller extends BaseController
 {
     public function index()
-    {
-        $banner = Banner::first();
-        $categories = Category::all();
-        $products = Product::take(4)->get();
+{
+    $banner = Banner::first();
+    $categories = Category::all();   // 👈 load categories
+    $products = Product::take(4)->get();
 
-        return view('welcome', compact('banner', 'categories', 'products'));
-    }
+    return view('welcome', compact('banner', 'categories', 'products'));
+}
 
-    public function showCategory($slug)
-    {
-        $category = Category::where('slug', $slug)
-            ->with('products')
-            ->firstOrFail();
+public function showCategory($slug)
+{
+    $category = Category::where('slug', $slug)
+        ->with('products')
+        ->firstOrFail();
 
-        $categories = Category::all();
-        $products = $category->products;
+    $categories = Category::all();   // 👈 load categories
+    $products = $category->products;
 
-        return view('product', compact('category', 'categories', 'products'));
-    }
+    return view('product', compact('category', 'categories', 'products'));
+}
+
 }
