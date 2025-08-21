@@ -13,7 +13,8 @@ class Category extends Model
         'name',
         'slug',
         'description',
-        'image'
+        'image',
+        'status',
     ];
 
     public function products()

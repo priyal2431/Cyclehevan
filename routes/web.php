@@ -155,23 +155,15 @@ Route::post('/contact', [normal_user_controller::class, 'Contect_us_store'])->na
 // Admin Routes
 
 // --------------------------------------------
-use App\Http\Controllers\Admin_validation_Controller;
 
 Route::get('/admin/master-nav', function () {
     return view('admin/master_nav');
 });
 
-// Route::get('/admin/admin_user', function () {
-//     return view('Admin.Admin_user');
-// });
-
 Route::get('/admin/index', function () {
     return view('Admin.index');
 });
 
-Route::get('/admin/categories', function () {
-    return view('Admin.Admin_Add_Categories');
-});
 
 Route::get('/admin/Add_Offer', function () {
     return view('Admin.Admin_Add_Offer');
@@ -181,9 +173,6 @@ Route::get('/admin/Add_Offer', function () {
 //     return view('Admin.Admin_Order');
 // });
 
-Route::get('/admin/Add_Products', function () {
-    return view('Admin.Admin_Add_Products');
-});
 
 Route::get('/admin/profile', function () {
     return view('Admin.Admin_Profile');
@@ -209,14 +198,10 @@ Route::get('/admin/Electric_Bikes', function () {
     return view('Admin.Electric_Bikes');
 });
 
-Route::get('/admin/Accessories', function () {
-    return view('Admin.Accessories');
-});
+// Route::get('/admin/contact', function () {
+//     return view('Admin.Admin_contact');
+// });
 
-
-Route::get('/admin/admin_user', [Admin_Controller::class, 'index'])->name('users.index');
-Route::post('/admin/admin_user', [Admin_Controller::class, 'add_user'])->name('users.store');
-Route::post('/admin/admin_user/update/{id}', [Admin_Controller::class, 'update_user'])->name('users.update');
 
 
 // Route::get('/products/update', [Admin_Controller::class, 'update'])->name('products.update');
@@ -245,3 +230,38 @@ Route::get('/admin/profile/update', [Admin_Controller::class, 'update_profiles']
 
 Route::post('/admin/offers/add', [Admin_Controller::class, 'add_offer'])->name('offer.add');
 Route::post('/admin/offers/update', [Admin_Controller::class, 'update_offer'])->name('offer.update');
+
+
+// ------------------------------------------
+
+
+Route::prefix('admin')->group(function () {
+    Route::get('users', [Admin_Controller::class, 'index'])->name('users.index');
+    Route::post('users/store', [Admin_Controller::class, 'store'])->name('users.store');
+    Route::put('users/update/{id}', [Admin_Controller::class, 'update'])->name('users.update'); // PUT
+    Route::delete('users/delete/{id}', [Admin_Controller::class, 'destroy'])->name('users.destroy');
+});
+
+
+Route::prefix('admin')->group(function () {
+    Route::get('/categories', [Admin_Controller::class, 'Category_index'])->name('Category_index');
+    Route::post('/categories/store', [Admin_Controller::class, 'Category_store'])->name('Category_store');
+    Route::post('/categories/update', [Admin_Controller::class, 'Category_update'])->name('Category_update');
+    Route::post('/categories/delete', [Admin_Controller::class, 'Category_destroy'])->name('Category_destroy');
+});
+
+
+Route::get('admin/products', [Admin_Controller::class, 'product_index'])->name('products.index');
+Route::post('admin/products/add', [Admin_Controller::class, 'product_add'])->name('products.add');
+Route::post('admin/products/update', [Admin_Controller::class, 'product_update'])->name('products.update');
+Route::delete('admin/products/{id}', [Admin_Controller::class, 'product_delete'])->name('products.delete');
+
+
+// Show contact messages
+Route::get('/admin/contact', [Admin_Controller::class, 'contact_index'])->name('contact.index');
+
+// Delete a contact message
+Route::delete('/admin/contact/{id}', [Admin_Controller::class, 'contact_delete'])->name('contact.delete');
+
+// Send reply email
+Route::post('/admin/contact/reply', [Admin_Controller::class, 'contact_reply'])->name('contact.reply');

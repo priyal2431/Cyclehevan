@@ -4,89 +4,207 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
+use App\Models\Register;
+use App\Models\Category;
+use App\Models\Product;
+use App\models\Contact;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+
+
+
 class Admin_Controller extends Controller
 {
+    // public function index()
+    // {
+    //     return view('admin.admin_user');
+    // }
+
+
+    // public function add_user(Request $request)
+    // {
+    //     $request->validate([
+    //         'FirstName'      => 'required|min:2|max:30|alpha',
+    //         'LastName'       => 'required|min:2|max:30|alpha',
+    //         'gender'         => 'required',
+    //         'email'          => 'required|email',
+    //         'mobile'         => 'required|digits:10',
+    //         'role'           => 'required|in:Admin,User,Manager',
+    //         'status'         => 'required|in:Active,Inactive',
+    //         'profile_image'  => 'required|image|mimes:jpeg,png,jpg|max:2048',
+    //     ]);
+
+    //     // Simulated Save Logic (No DB)
+    //     $data = $request->all();
+
+    //     // You can store the image in public folder (optional)
+    //     if ($request->hasFile('profile_image')) {
+    //         $filename = time() . '.' . $request->profile_image->extension();
+    //         $request->profile_image->move(public_path('uploads'), $filename);
+    //         $data['profile_image'] = $filename;
+    //     }
+
+    //     // Just return back for now
+    //     return back()->with('success', 'User added successfully!');
+    // }
+
+    // public function update_user(Request $request)
+    // {
+    //     $request->validate([
+    //         'FirstName'      => 'required|min:2|max:30|alpha',
+    //         'LastName'       => 'required|min:2|max:30|alpha',
+    //         'gender'         => 'required',
+    //         'email'          => 'required|email',
+    //         'mobile'         => 'required|digits:10',
+    //         'role'           => 'required|in:Admin,User,Manager',
+    //         'status'         => 'required|in:Active,Inactive',
+    //         'profile_image'  => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+    //     ]);
+
+    //     // Simulated Update Logic (No DB)
+    //     $data = $request->all();
+
+    //     if ($request->hasFile('profile_image')) {
+    //         $filename = time() . '.' . $request->profile_image->extension();
+    //         $request->profile_image->move(public_path('uploads'), $filename);
+    //         $data['profile_image'] = $filename;
+    //     }
+
+    //     return back()->with('success', 'User updated successfully!');
+    // }
+
+    // ------------------------------------------
+
+
+    // public function index()
+    // {
+    //     $users = Register::all();
+    //     return view('Admin_user', compact('users'));
+    // }
+    //     public function index()
+    // {
+    //     $users = Register::all();
+    //     // return view('Admin.manage_users', compact('users'));
+    //     return view('Admin.manage_users', compact('users'));
+
+    // }
+
+
+    // Show all users
     public function index()
     {
-        return view('admin.admin_user');
+        $users = Register::all();
+        return view('Admin.admin_user', compact('users'));
     }
 
-
-    public function add_user(Request $request)
+    // Store new user
+    public function store(Request $request)
     {
         $request->validate([
-            'FirstName'      => 'required|min:2|max:30|alpha',
-            'LastName'       => 'required|min:2|max:30|alpha',
-            'gender'         => 'required',
-            'email'          => 'required|email',
-            'mobile'         => 'required|digits:10',
-            'role'           => 'required|in:Admin,User,Manager',
-            'status'         => 'required|in:Active,Inactive',
-            'profile_image'  => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'name'          => 'required|string|min:2|max:50',
+            'email'         => 'required|email|unique:registers,email',
+            'mobile'        => 'required|digits:10',
+            'user_type'     => 'required|in:admin,user,manager',
+            'status'        => 'required|in:Active,Inactive',
+            'profile_photos' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'password'      => 'required|min:6',
         ]);
 
-        // Simulated Save Logic (No DB)
-        $data = $request->all();
-
-        // You can store the image in public folder (optional)
-        if ($request->hasFile('profile_image')) {
-            $filename = time() . '.' . $request->profile_image->extension();
-            $request->profile_image->move(public_path('uploads'), $filename);
-            $data['profile_image'] = $filename;
+        $filename = null;
+        if ($request->hasFile('profile_photos')) {
+            $filename = time() . '.' . $request->profile_photos->extension();
+            $request->profile_photos->move(public_path('all_images'), $filename);
         }
 
-        // Just return back for now
-        return back()->with('success', 'User added successfully!');
-    }
+        $token = Str::random(64);
 
-    public function update_user(Request $request)
-    {
-        $request->validate([
-            'FirstName'      => 'required|min:2|max:30|alpha',
-            'LastName'       => 'required|min:2|max:30|alpha',
-            'gender'         => 'required',
-            'email'          => 'required|email',
-            'mobile'         => 'required|digits:10',
-            'role'           => 'required|in:Admin,User,Manager',
-            'status'         => 'required|in:Active,Inactive',
-            'profile_image'  => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        Register::create([
+            'name'               => $request->name,
+            'email'              => $request->email,
+            'mobile'             => $request->mobile,
+            'user_type'          => $request->user_type,
+            'is_verified'        => $request->status === 'Active',
+            'profile_photos'     => $filename,
+            'password'           => Hash::make($request->password),
+            'verification_token' => $token,
         ]);
 
-        // Simulated Update Logic (No DB)
-        $data = $request->all();
+        return redirect()->route('users.index')->with('success', 'User added successfully!');
+    }
 
-        if ($request->hasFile('profile_image')) {
-            $filename = time() . '.' . $request->profile_image->extension();
-            $request->profile_image->move(public_path('uploads'), $filename);
-            $data['profile_image'] = $filename;
+    // Update user
+    public function update(Request $request, $id)
+    {
+        $user = Register::findOrFail($id);
+
+        $request->validate([
+            'name'           => 'required|string|min:2|max:50',
+            'email'          => 'required|email|unique:registers,email,' . $user->id,
+            'mobile'         => 'required|digits:10',
+            'user_type'      => 'required|in:admin,user,manager',
+            'status'         => 'required|in:Active,Inactive',
+            'profile_photos' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+
+        $filename = $user->profile_photos;
+        if ($request->hasFile('profile_photos')) {
+            $filename = time() . '.' . $request->profile_photos->extension();
+            $request->profile_photos->move(public_path('all_images'), $filename);
+
+            if ($user->profile_photos && file_exists(public_path('all_images/' . $user->profile_photos))) {
+                @unlink(public_path('all_images/' . $user->profile_photos));
+            }
         }
 
-        return back()->with('success', 'User updated successfully!');
+        $user->update([
+            'name'           => $request->name,
+            'email'          => $request->email,
+            'mobile'         => $request->mobile,
+            'user_type'      => $request->user_type,
+            'is_verified'    => $request->status === 'Active',
+            'profile_photos' => $filename,
+        ]);
+
+        return redirect()->route('users.index')->with('success', 'User updated successfully!');
+    }
+
+    // Delete user
+    public function destroy($id)
+    {
+        $user = Register::findOrFail($id);
+
+        if ($user->profile_photos && file_exists(public_path('all_images/' . $user->profile_photos))) {
+            @unlink(public_path('all_images/' . $user->profile_photos));
+        }
+
+        $user->delete();
+        return redirect()->route('users.index')->with('success', 'User deleted successfully!');
     }
 
 
 
-    public function add_product(Request $request)
+    public function product_index()
+    {
+        $products = Product::with('category')->orderBy('id', 'desc')->get();
+        $categories = Category::all();
+        return view('Admin.Admin_Add_Products', compact('products', 'categories'));
+    }
+
+    /**
+     * Add new product
+     */
+    public function product_add(Request $request)
     {
         $request->validate([
-            'productName' =>  'required|alpha|min:3|max:50',
+            'productName' => 'required|string|min:3|max:50',
             'productPrice' => 'required|numeric|min:1',
-            'productDescription' => 'required|string|min:3|max:100',
-            'productCategory' => 'required|in:City Bikes,Mountain Bikes (MTB),Electric Bikes (e-Bikes),Accessories',
-            'productFile' => 'required|imags|mimes:jpeg,png,jpg,webp|max:2048',
-        ], [
-            'productName.required' => 'Product name is required.',
-            'productName.min' => 'Product name must be at least 3 characters.',
-            'productPrice.required' => 'Price is required.',
-            'productPrice.numeric' => 'Price must be a valid number.',
-            'productDescription.required' => 'Description is required.',
-            'productCategory.in' => 'Please select a valid category.',
-            'productFile.required' => 'Product image is required.',
-            'productFile.image' => 'File must be an image (jpeg,png,jpg,webp) .',
-            'productFile.mimes' => 'Only jpeg, png, jpg, and webp formats are allowed.',
+            'productDescription' => 'required|string|min:3|max:255',
+            'productCategory' => 'required|exists:categories,id',
+            'productstock' => 'required|numeric|min:1|max:9999',
+            'productFile' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
-        // Handle file upload
         $imageName = null;
         if ($request->hasFile('productFile')) {
             $image = $request->file('productFile');
@@ -94,171 +212,179 @@ class Admin_Controller extends Controller
             $image->move(public_path('uploads/products'), $imageName);
         }
 
+        Product::create([
+            'name' => $request->productName,
+            'slug' => Str::slug($request->productName),
+            'description' => $request->productDescription,
+            'price' => $request->productPrice,
+            'stock' => $request->productstock,
+            'category_id' => $request->productCategory,
+            'image' => $imageName,
+        ]);
+
         return back()->with('success', 'Product added successfully!');
     }
 
-    public function add_categories(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|min:2|max:100',
-            'description' => 'required|string|min:2|max:255',
-        ]);
-
-        // Save logic here...
-
-        return redirect()->back()->with('success', 'Category added successfully!');
-    }
-
-    public function update_categories(Request $request)
+    /**
+     * Update product
+     */
+    public function product_update(Request $request)
     {
         $request->validate([
-            'edit_name' => 'required|alpha|max:100',
-            'edit_description' => 'required|string|max:255',
+            'product_id' => 'required|exists:products,id',
+            'productName' => 'required|string|min:3|max:50',
+            'productPrice' => 'required|numeric|min:1',
+            'productDescription' => 'required|string|min:3|max:255',
+            'productCategory' => 'required|exists:categories,id',
+            'productstock' => 'required|numeric|min:1|max:9999',
+            'productFile' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
-        // Update logic here...
+        $product = Product::findOrFail($request->product_id);
 
-        return redirect()->back()->with('success', 'Category updated successfully!');
-    }
-
-
-
-    public function order_index()
-    {
-        return view('admin.admin_Order');
-    }
-
-    public function add_order(Request $request)
-    {
-        $request->validate([
-            'productName' => 'required|alpha|min:1|max:80',
-            'email' => 'required|email|max:80',
-            'quantity' => 'required|integer|min:1|max:80',
-            'amount' => 'required|numeric|min:0',
-            'coupon' => 'nullable|string|max:50',
-            'discount' => 'nullable|numeric|min:0',
-            'paymentStatus' => 'required|in:Paid,Unpaid,Failed',
-            'address' => 'required|string|max:500',
-            'city' => 'required|alpha|min:1|max:100',
-            'postalCode' => 'required|string|min:6|max:20',
-            'deliveryStatus' => 'required|in:Pending,Shipped,Delivered,Cancelled',
-        ]);
-
-        return redirect()->back()->with('success', 'Order added successfully!');
-    }
-
-    public function update_order(Request $request)
-    {
-        $request->validate([
-            'productName' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'quantity' => 'required|integer|min:1',
-            'amount' => 'required|numeric|min:0',
-            'coupon' => 'nullable|string|max:50',
-            'discount' => 'nullable|numeric|min:0',
-            'paymentStatus' => 'required|in:Paid,Unpaid,Failed',
-            'address' => 'required|string|max:500',
-            'city' => 'required|string|max:100',
-            'postalCode' => 'required|string|max:20',
-            'deliveryStatus' => 'required|in:Pending,Shipped,Delivered,Cancelled',
-        ]);
-
-        return redirect()->route('orders.index')->with('success', 'Order updated successfully!');
-    }
-
-
-
-    // public function edit($id)
-    // {
-    //     $product = Product::findOrFail($id);
-    //     return view('admin.City_bikes', compact('product'));
-    // }
-
-    // public function destroy($id)
-    // {
-    //     Product::findOrFail($id)->delete();
-    //     return redirect()->back()->with('success', 'Product deleted successfully.');
-    // }
-
-    // }    
-
-    public function update_products(Request $request)
-    {
-        // Validate the incoming data
-        $request->validate([
-            'productName' => 'required|string|max:100',
-            'productPrice' => 'required|numeric',
-            'productDescription' => 'nullable|string',
-            'productCategory' => 'required|string',
-            'productFile' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-        ]);
-
-        // File upload logic
         if ($request->hasFile('productFile')) {
-            $file = $request->file('productFile');
-            $filename = time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('all_images'), $filename);
-            // Optional: store $filename somewhere (e.g., in a log file or JSON)
+            if ($product->image && file_exists(public_path('uploads/products/' . $product->image))) {
+                unlink(public_path('uploads/products/' . $product->image));
+            }
+            $image = $request->file('productFile');
+            $imageName = time() . '_' . $image->getClientOriginalName();
+            $image->move(public_path('uploads/products'), $imageName);
+            $product->image = $imageName;
         }
 
-        // Return back with success message
+        $product->update([
+            'name' => $request->productName,
+            'slug' => Str::slug($request->productName),
+            'description' => $request->productDescription,
+            'price' => $request->productPrice,
+            'stock' => $request->productstock,
+            'category_id' => $request->productCategory,
+        ]);
+
         return back()->with('success', 'Product updated successfully!');
     }
 
-    public function profile_index()
+
+    /**
+     * Delete product
+     */
+    public function product_delete($id)
     {
-        return view('admin/admin_profile'); // Or your correct path
+        $product = Product::findOrFail($id);
+        if ($product->image && file_exists(public_path('uploads/products/' . $product->image))) {
+            unlink(public_path('uploads/products/' . $product->image));
+        }
+        $product->delete();
+        return back()->with('success', 'Product deleted successfully!');
     }
 
-    public function update_profiles(Request $request)
+    public function Category_index()
     {
-        $validated = $request->validate([
-            'name'          => 'required|string|min:2|max:50',
-            'email'         => 'required|email',
-            'phone'         => 'required|digits:10',
-            'bio'           => 'required|string|min:2|max:255',
-            'profileImage'  => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        $categories = Category::latest()->get();
+        return view('Admin.Admin_Add_Categories', compact('categories'));
+    }
+
+    // Add category
+    public function Category_store(Request $request)
+    {
+        $request->validate([
+            'name'        => 'required|string|min:2|max:100',
+            'description' => 'nullable|string|max:255',
+            'image'       => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        // Handle image upload
-        if ($request->hasFile('profileImage')) {
-            $imagePath = $request->file('profileImage')->store('profile_images', 'public');
-            // Store $imagePath in DB if needed
+        $filename = null;
+        if ($request->hasFile('image')) {
+            $filename = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('category_images'), $filename);
         }
 
-        // Save $validated to DB if using model
-
-        return back()->with('success', 'Profile updated successfully!');
-    }
-    public function add_offer(Request $request)
-    {
-        $validated = $request->validate([
-            'title'         => 'required|string|min:1|max:100',
-            'description'   => 'required|string|min:1|max:255',
-            'product_count' => 'required|integer|min:1|max:100',
-            'start_date'    => 'required|date|after_or_equal:today',
-            'end_date'      => 'required|date|after:start_date',
+        Category::create([
+            'name'        => $request->name,
+            'slug'        => Str::slug($request->name),
+            'description' => $request->description,
+            'image'       => $filename,
         ]);
 
-        // Offer::create($validated);
-
-        return back()->with('success', 'Offer added successfully!');
+        return redirect()->route('Category_index')->with('success', 'Category added successfully!');
     }
 
-
-    public function update_offer(Request $request)
+    // Update category
+    public function Category_update(Request $request)
     {
-        $validated = $request->validate([
-            'id'            => 'required',
-            'title'         => 'required|string|min:3|max:100',
-            'description'   => 'required|string|min:5',
-            'product_count' => 'required|integer|min:1',
-            'start_date'    => 'required|date',
-            'end_date'      => 'required|date|after_or_equal:start_date',
+        $request->validate([
+            'category_id'     => 'required|exists:categories,id',
+            'edit_name'       => 'required|string|min:2|max:100',
+            'edit_description' => 'nullable|string|max:255',
+            'edit_image'      => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        // Offer::find($request->id)->update($validated);
+        $category = Category::findOrFail($request->category_id);
 
-        return redirect()->back()->with('success', 'Offer updated successfully!');
+        $filename = $category->image;
+        if ($request->hasFile('edit_image')) {
+            $filename = time() . '.' . $request->edit_image->extension();
+            $request->edit_image->move(public_path('category_images'), $filename);
+
+            if ($category->image && file_exists(public_path('category_images/' . $category->image))) {
+                @unlink(public_path('category_images/' . $category->image));
+            }
+        }
+
+        $category->update([
+            'name'        => $request->edit_name,
+            'slug'        => Str::slug($request->edit_name),
+            'description' => $request->edit_description,
+            'image'       => $filename,
+        ]);
+
+        return redirect()->route('Category_index')->with('success', 'Category updated successfully!');
+    }
+
+    // Delete category
+    public function Category_destroy(Request $request)
+    {
+        $request->validate([
+            'category_id' => 'required|exists:categories,id'
+        ]);
+
+        $category = Category::findOrFail($request->category_id);
+
+        if ($category->image && file_exists(public_path('category_images/' . $category->image))) {
+            @unlink(public_path('category_images/' . $category->image));
+        }
+
+        $category->delete();
+
+        return redirect()->route('Category_index')->with('success', 'Category deleted successfully!');
+    }
+
+    public function contact_index()
+    {
+        $contacts = Contact::latest()->get();
+        return view('Admin.admin_contact', compact('contacts'));
+    }
+
+    public function contact_delete($id)
+    {
+        $contact = Contact::findOrFail($id);
+        $contact->delete();
+        return back()->with('success', 'Message deleted successfully!');
+    }
+
+    public function contact_reply(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'subject' => 'required|string|max:255',
+            'message' => 'required|string',
+        ]);
+
+        Mail::send([], [], function ($mail) use ($request) {
+            $mail->to($request->email)
+                ->subject($request->subject)
+                ->html($request->message); // Use ->html() instead of setBody
+        });
+        return back()->with('success', 'Reply sent successfully!');
     }
 }

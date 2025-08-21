@@ -173,9 +173,9 @@
       <!-- Sidebar -->
       <div class="sidebar d-flex flex-column" id="sidebarMenu">
         <a href="{{ url('/admin/index') }}" class="nav-link"><i class="bi bi-house-fill"></i><span>Dashboard</span></a>
-        <a href="{{ url('/admin/admin_user') }}" class="nav-link"><i class="bi bi-people-fill"></i><span>Users</span></a>
-        <a href="{{ url('/admin/Add_Products') }}" class="nav-link"><i class="bi bi-box-seam"></i><span>Products</span></a>
-        <a href="{{ url('/admin/orders') }}" class="nav-link"><i class="bi bi-cart3"></i><span>Orders</span></a>
+        <a href="{{ url('admin/users') }}" class="nav-link"><i class="bi bi-people-fill"></i><span>Users</span></a>
+        <a href="{{ url('admin/products') }}" class="nav-link"><i class="bi bi-box-seam"></i><span>Products</span></a>
+        <a href="{{ url('/admin/contact') }}" class="nav-link"><i class="bi bi-envelope"></i><span>Contact</span></a>
         <a href="{{ url('/admin/review') }}" class="nav-link"><i class="bi bi-chat-left-text"></i><span>Reviews</span></a>
         <a href="{{ url('/admin/categories') }}" class="nav-link"><i class="bi bi-tags"></i><span>Add Category</span></a>
         <a href="{{ url('/admin/cart') }}" class="nav-link"><i class="bi bi-cart"></i><span>Cart</span></a>

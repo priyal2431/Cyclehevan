@@ -14,31 +14,58 @@
                 </button>
             </div>
 
+            {{-- Success Message --}}
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show">
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
             <div class="table-responsive">
-                <table class="table align-middle text-center mb-0" id="categoryTable">
+                <table class="table align-middle text-center mb-0">
                     <thead style="background-color: #5a9bd4;" class="text-white">
                         <tr>
                             <th>#</th>
-                            <th><i class="bi "></i> Category Name</th>
-                            <th><i class="bi "></i> Description</th>
-                            <th><i class="bi "></i> Actions</th>
+                            <th>Category Name</th>
+                            <th>Description</th>
+                            <th>Image</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody style="background-color: #ffffff;">
+                        @forelse($categories as $index => $category)
                         <tr>
-                            <td>1</td>
-                            <td>City Bikes</td>
-                            <td>Ideal for daily urban commuting.</td>
+                            <td>{{ $index + 1 }}</td>
+                            <td>{{ $category->name }}</td>
+                            <td>{{ $category->description }}</td>
+                            <td>
+                                @if($category->image)
+                                    <img src="{{ asset('category_images/'.$category->image) }}" alt="Category Image" width="60" class="rounded">
+                                @else
+                                    <span class="text-muted">No Image</span>
+                                @endif
+                            </td>
                             <td>
                                 <button class="btn btn-warning me-1"
                                     data-bs-toggle="modal"
                                     data-bs-target="#editCategoryModal"
-                                    onclick="fillEditModal(1, 'City Bikes', 'Ideal for daily urban commuting.')">Edit
+                                    onclick="fillEditModal({{ $category->id }}, '{{ $category->name }}', '{{ $category->description }}')">
+                                    Edit
                                 </button>
-                                <button class="btn btn-danger" onclick="deleteRow(this)">Delete
-                                </button>
+
+                                <form method="POST" action="{{ route('Category_destroy') }}" style="display:inline;">
+                                    @csrf
+                                    <input type="hidden" name="category_id" value="{{ $category->id }}">
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Delete this category?')">Delete</button>
+                                </form>
                             </td>
                         </tr>
+                        @empty
+                        <tr>
+                            <td colspan="5" class="text-muted">No categories found.</td>
+                        </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -50,7 +77,7 @@
 <!-- ======================= Add Modal ======================= -->
 <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form method="POST" action="{{ route('categories.store') }}" class="modal-content">
+        <form method="POST" action="{{ route('Category_store') }}" enctype="multipart/form-data" class="modal-content">
             @csrf
             <input type="hidden" name="form_type" value="add">
             <div class="modal-header">
@@ -70,6 +97,11 @@
                         value="{{ old('form_type') === 'add' ? old('description') : '' }}" placeholder="Enter description">
                     @error('description') @if (old('form_type') === 'add') <div class="invalid-feedback">{{ $message }}</div> @endif @enderror
                 </div>
+                <div class="mb-3">
+                    <label class="form-label">Category Image</label>
+                    <input type="file" name="image" class="form-control @error('image') is-invalid @enderror">
+                    @error('image') @if (old('form_type') === 'add') <div class="invalid-feedback">{{ $message }}</div> @endif @enderror
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-success w-100" type="submit">
@@ -83,7 +115,7 @@
 <!-- ======================= Edit Modal ======================= -->
 <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form method="POST" action="{{ route('categories.update') }}" class="modal-content">
+        <form method="POST" action="{{ route('Category_update') }}" enctype="multipart/form-data" class="modal-content">
             @csrf
             <input type="hidden" name="form_type" value="edit">
             <input type="hidden" name="category_id" id="editCategoryId" value="{{ old('category_id') }}">
@@ -104,6 +136,11 @@
                         value="{{ old('form_type') === 'edit' ? old('edit_description') : '' }}" placeholder="Enter new description">
                     @error('edit_description') @if (old('form_type') === 'edit') <div class="invalid-feedback">{{ $message }}</div> @endif @enderror
                 </div>
+                <div class="mb-3">
+                    <label class="form-label">Category Image</label>
+                    <input type="file" name="edit_image" class="form-control @error('edit_image') is-invalid @enderror">
+                    @error('edit_image') @if (old('form_type') === 'edit') <div class="invalid-feedback">{{ $message }}</div> @endif @enderror
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-success w-100" type="submit">
@@ -114,35 +151,29 @@
     </div>
 </div>
 
-{{-- JavaScript: Reopen Modals on Validation --}}
+{{-- Reopen Modal if Validation Fails --}}
 @if ($errors->any())
-@if (old('form_type') === 'add')
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        new bootstrap.Modal(document.getElementById('addCategoryModal')).show();
-    });
-</script>
-@elseif (old('form_type') === 'edit')
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        new bootstrap.Modal(document.getElementById('editCategoryModal')).show();
-    });
-</script>
-@endif
+    @if (old('form_type') === 'add')
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                new bootstrap.Modal(document.getElementById('addCategoryModal')).show();
+            });
+        </script>
+    @elseif (old('form_type') === 'edit')
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                new bootstrap.Modal(document.getElementById('editCategoryModal')).show();
+            });
+        </script>
+    @endif
 @endif
 
-{{-- Modal Prefill & Row Deletion --}}
+{{-- JS Prefill --}}
 <script>
     function fillEditModal(id, name, description) {
         document.getElementById('editCategoryId').value = id;
         document.getElementById('editCategoryName').value = name;
         document.getElementById('editCategoryDescription').value = description;
-    }
-
-    function deleteRow(button) {
-        if (confirm("Are you sure you want to delete this category?")) {
-            button.closest('tr').remove();
-        }
     }
 </script>
 
