@@ -1,6 +1,6 @@
 @extends('master_view')
 
-@section('title', 'Welcome to CycleHevan')
+@section('title', 'Your Wishlist')
 
 @section('content')
 
@@ -13,10 +13,7 @@
     width: 90px;
     height: 90px;
     object-fit: contain;
-    /* border: 1px solid #dee2e6; */
     padding: 4px;
-    /* border-radius: 8px; */
-    /* background-color: #fff; */
   }
 
   .wishlist-table th {
@@ -83,83 +80,57 @@
   <div class="container">
     <h3 class="mb-4 fw-bold">Your Wishlist</h3>
 
-    <div class="table-responsive">
-      <table class="table wishlist-table table-bordered table-hover">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Details</th>
-            <th>Stock</th>
-            <th>Price</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <!-- Example Item 1 -->
-          <tr>
-            <td class="text-center">
-              <img src="{{ asset('images/mountain_bikes/MTB_1.png') }}" alt="Speedster 2000">
-              <div class="fw-bold mt-2">Speedster 2000</div>
-            </td>
-            <td>
-              High-speed road bike with advanced gear system.
-            </td>
-            <td class="text-center">
-              <span class="stock-in">In Stock</span>
-            </td>
-            <td class="fw-bold text-primary text-center">₹13,499</td>
-            <td>
-              <div class="wishlist-actions">
-                <a href="{{url('/cart')}}"><i class="fas fa-cart-plus" title="Add to Cart"></i></a>
-                <i class="fas fa-trash-alt" title="Remove"></i>
-              </div>
-            </td>
-          </tr>
+    @php $wishlist = session('wishlist', []); @endphp
 
-          <!-- Example Item 2 -->
-          <tr>
-            <td class="text-center">
-              <img src="{{ asset('images/city_bikes/city_1.png') }}" alt="Road King 400">
-              <div class="fw-bold mt-2">Road King 400</div>
-            </td>
-            <td>
-              Comfortable cruiser ideal for long distances.
-            </td>
-            <td class="text-center">
-              <span class="stock-low">Only 2 left</span>
-            </td>
-            <td class="fw-bold text-primary text-center">₹18,999</td>
-            <td>
-              <div class="wishlist-actions">
-                <a href="{{url('/cart')}}"><i class="fas fa-cart-plus" title="Add to Cart"></i></a>
-                <i class="fas fa-trash-alt" title="Remove"></i>
-              </div>
-            </td>
-          </tr>
+    @if($wishlist && count($wishlist) > 0)
+      <div class="table-responsive">
+        <table class="table wishlist-table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Details</th>
+              <th>Price</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach($wishlist as $id => $item)
+              <tr>
+                <td class="text-center">
+                  <img src="{{ asset('images/' . $item['image']) }}" alt="{{ $item['name'] }}">
+                  <div class="fw-bold mt-2">{{ $item['name'] }}</div>
+                </td>
+                <td>
+                  {{ $item['description'] ?? 'No description available.' }}
+                </td>
+                <td class="fw-bold text-primary text-center">₹{{ number_format($item['price']) }}</td>
+                <td>
+                  <div class="wishlist-actions">
+                    <!-- Add to Cart -->
+                    <form action="{{ route('cart.add', $id) }}" method="POST" class="d-inline">
+                      @csrf
+                      <button type="submit" class="btn btn-link p-0 m-0">
+                        <i class="fas fa-cart-plus" title="Add to Cart"></i>
+                      </button>
+                    </form>
 
-          <!-- Example Item 3 -->
-          <tr>
-            <td class="text-center">
-              <img src="{{ asset('images/electric_bikes/EV_1.jpg') }}" alt="Urban Trekker">
-              <div class="fw-bold mt-2">Urban Trekker</div>
-            </td>
-            <td>
-              Durable mountain bike with urban styling.
-            </td>
-            <td class="text-center">
-              <span class="stock-out">Out of Stock</span>
-            </td>
-            <td class="fw-bold text-primary text-center">₹16,999</td>
-            <td>
-              <div class="wishlist-actions">
-                <a href="{{url('/cart')}}"><i class="fas fa-cart-plus" title="Add to Cart"></i></a>
-                <i class="fas fa-trash-alt" title="Remove"></i>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+                    <!-- Remove -->
+                    <form action="{{ route('wishlist.remove', $id) }}" method="POST" class="d-inline">
+                      @csrf
+                      <button type="submit" class="btn btn-link p-0 m-0">
+                        <i class="fas fa-trash-alt" title="Remove"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @else
+      <p>Your wishlist is empty. <a href="{{ url('/home') }}">Continue shopping</a></p>
+    @endif
   </div>
 </section>
 

@@ -25,18 +25,20 @@ Route::get('/home/category/{slug}', [normal_user_controller::class, 'showCategor
 
 
 
+// routes/web.php
+Route::middleware(['auth'])->group(function () {
+    Route::get('/cart', [normal_user_controller::class, 'indexs'])->name('cart.index');
+    Route::post('/cart/add', [normal_user_controller::class, 'add'])->name('cart.add');
+    Route::delete('/cart/remove/{id}', [normal_user_controller::class, 'remove'])->name('cart.remove');
+    Route::post('/cart/{id}/increase', [normal_user_controller::class, 'increase'])->name('cart.increase');
+    Route::post('/cart/{id}/decrease', [normal_user_controller::class, 'decrease'])->name('cart.decrease');
+});
 
-// Cart Routes
-Route::get('/cart', [normal_user_controller::class, 'view_cart'])->name('cart.view');
-Route::post('/cart/add/{id}', [normal_user_controller::class, 'add_to_cart'])->name('cart.add');
-Route::post('/cart/remove/{id}', [normal_user_controller::class, 'remove_from_cart'])->name('cart.remove');
-Route::post('/cart/increase/{id}', [normal_user_controller::class, 'increase'])->name('cart.increase');
-Route::post('/cart/decrease/{id}', [normal_user_controller::class, 'decrease'])->name('cart.decrease');
-
-// Wishlist Routes
+// Wishlist
 Route::get('/wishlist', [normal_user_controller::class, 'view_wishlist'])->name('wishlist.view');
 Route::post('/wishlist/add/{id}', [normal_user_controller::class, 'add_to_wishlist'])->name('wishlist.add');
 Route::post('/wishlist/remove/{id}', [normal_user_controller::class, 'remove_from_wishlist'])->name('wishlist.remove');
+
 
 
 
@@ -98,11 +100,6 @@ Route::post('/verify-otp', [normal_user_controller::class, 'verifyOtp'])->name('
 Route::get('/reset-password', [normal_user_controller::class, 'showResetForm'])->name('forgot.password.reset');
 Route::post('/reset-password', [normal_user_controller::class, 'resetPassword'])->name('forgot.password.update');
 
-
-
-Route::get('/cart', function () {
-    return view('add-to-cart');
-});
 
 Route::get('/wishlist', function () {
     return view('wishlist');

@@ -8,6 +8,7 @@ use App\Models\Register;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Cart;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
@@ -19,6 +20,8 @@ use App\Mail\VerifyEmail;
 
 class normal_user_controller extends Controller
 {
+
+
 
     // public function login(Request $request)
     // {
@@ -183,6 +186,9 @@ class normal_user_controller extends Controller
         if (Auth::attempt($credentials)) {
             $user = Auth::user();
 
+            // ✅ Set email in session
+            session(['user_email' => $user->email]);
+
             if ($user->user_type === 'admin') {
                 return redirect()->route('admin/dashboard');
             } elseif ($user->user_type === 'user') {
@@ -199,6 +205,7 @@ class normal_user_controller extends Controller
             'email' => 'Invalid email or password.',
         ])->onlyInput('email');
     }
+
 
 
     public function review_form(Request $request)
@@ -325,75 +332,29 @@ class normal_user_controller extends Controller
 
         return view('after-login-product', compact('category', 'categories', 'products', 'banner'));
     }
-// Add to Cart
-    public function add_to_cart($id)
-    {
-        $product = Product::findOrFail($id);
-
-        $cart = session()->get('cart', []);
-
-        if (isset($cart[$id])) {
-            $cart[$id]['quantity']++;
-        } else {
-            $cart[$id] = [
-                "name" => $product->name,
-                "price" => $product->price,
-                "image" => $product->image,
-                "quantity" => 1
-            ];
-        }
-
-        session()->put('cart', $cart);
-
-        return back()->with('success', 'Product added to cart!');
-    }
-
-    // Add to Wishlist
     public function add_to_wishlist($id)
     {
         $product = Product::findOrFail($id);
-
         $wishlist = session()->get('wishlist', []);
 
         if (!isset($wishlist[$id])) {
             $wishlist[$id] = [
-                "name" => $product->name,
-                "price" => $product->price,
-                "image" => $product->image
+                'name'  => $product->name,
+                'price' => $product->price,
+                'image' => $product->image,
             ];
         }
 
         session()->put('wishlist', $wishlist);
-
         return back()->with('success', 'Product added to wishlist!');
     }
 
-    // Show Cart Page
-    public function view_cart()
-    {
-        $cart = session()->get('cart', []);   // safe default
-        return view('cart', compact('cart'));
-    }
-
-    // Show Wishlist Page
     public function view_wishlist()
     {
-        $wishlist = session()->get('wishlist', []);  // safe default
+        $wishlist = session()->get('wishlist', []);
         return view('wishlist', compact('wishlist'));
     }
 
-    // Remove from Cart
-    public function remove_from_cart($id)
-    {
-        $cart = session()->get('cart', []);
-        if (isset($cart[$id])) {
-            unset($cart[$id]);
-            session()->put('cart', $cart);
-        }
-        return back()->with('success', 'Product removed from cart!');
-    }
-
-    // Remove from Wishlist
     public function remove_from_wishlist($id)
     {
         $wishlist = session()->get('wishlist', []);
@@ -404,28 +365,79 @@ class normal_user_controller extends Controller
         return back()->with('success', 'Product removed from wishlist!');
     }
 
-    // Increase Quantity
-    public function increase($id)
+    // ---------- CART --------
+    // Show cart
+    public function indexs()
     {
-        $cart = session()->get('cart', []);
-        if (isset($cart[$id])) {
-            $cart[$id]['quantity']++;
-            session()->put('cart', $cart);
-        }
-        return back();
+        $user_email = Auth::user()->email; // get logged-in user's email
+        $cart_items = Cart::where('user_email', $user_email)->get();
+        $grand_total = $cart_items->sum(fn($item) => $item->total_price);
+
+        return view('add-to-cart', compact('cart_items', 'grand_total', 'user_email'));
     }
 
-    // Decrease Quantity
+
+
+    public function add(Request $request)
+    {
+        $request->validate([
+            'user_email' => 'required|email',
+            'product_name' => 'required',
+            'product_img' => 'required',
+            'product_price' => 'required|numeric',
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        Cart::create([
+            'user_email' => $request->user_email,
+            'product_name' => $request->product_name,
+            'product_img' => $request->product_img,
+            'product_price' => $request->product_price,
+            'quantity' => $request->quantity,
+        ]);
+
+        return redirect()->back()->with('success', 'Item added to cart!');
+    }
+
+    public function remove($id)
+    {
+        Cart::findOrFail($id)->delete();
+        return redirect()->back()->with('success', 'Item removed!');
+    }
+    public function increase($id)
+{
+    $cart = Cart::findOrFail($id);
+
+    // Get the related product
+    $product = Product::where('name', $cart->product_name)->first();
+
+    if (!$product) {
+        return redirect()->back()->with('error', 'Product not found!');
+    }
+
+    // Check stock
+    if ($cart->quantity < $product->stock) {
+        $cart->quantity += 1;
+        $cart->save();
+        return redirect()->back()->with('success', 'Quantity increased!');
+    } else {
+        return redirect()->back()->with('error', 'Not enough stock available!');
+    }
+}
+
+
     public function decrease($id)
     {
-        $cart = session()->get('cart', []);
-        if (isset($cart[$id]) && $cart[$id]['quantity'] > 1) {
-            $cart[$id]['quantity']--;
-        } elseif (isset($cart[$id])) {
-            unset($cart[$id]); // if quantity reaches 0, remove item
-        }
-        session()->put('cart', $cart);
+        $cart = Cart::findOrFail($id);
 
-        return back();
+        if ($cart->quantity > 1) {
+            $cart->quantity -= 1;
+            $cart->save();
+        } else {
+            // Optional: remove item if quantity reaches 0
+            $cart->delete();
+        }
+
+        return redirect()->back()->with('success', 'Quantity updated!');
     }
 }

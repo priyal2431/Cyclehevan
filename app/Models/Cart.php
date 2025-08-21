@@ -7,10 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Cart extends Model
 {
-    protected $fillable = ['user_id', 'product_id', 'quantity'];
+    use HasFactory;
 
-    public function product()
-    {
-        return $this->belongsTo(Product::class);
-    }
+    protected $table = 'cart';
+
+    protected $fillable = [
+        'user_email',
+        'product_name',
+        'product_img',
+        'product_price',
+        'quantity',
+    ];
 }
