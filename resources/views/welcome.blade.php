@@ -76,8 +76,7 @@
   </div>
 </section>
 
-<!-- Categories Section -->
-<!-- Categories Section -->
+<!-- Category Section -->
 <section class="py-5">
   <div class="container">
     <h2 class="text-center mb-5 fw-bold">Shop by Category</h2>
@@ -86,7 +85,7 @@
       @forelse($categories as $category)
       <div class="col-md-6 col-lg-3">
         <div class="card h-100 text-center p-3">
-          <a href="{{ route('category.show', $category->slug) }}">
+          <a href="{{ url('category/' . $category->id) }}">
             <img src="{{ asset('images/' . $category->image) }}"
               alt="{{ $category->name }}"
               class="card-img-top">
@@ -94,9 +93,10 @@
           <div class="card-body">
             <h5 class="card-title">{{ $category->name }}</h5>
             <p class="text-muted small">{{ Str::limit($category->description, 50) }}</p>
-            <a href="{{ route('category.show', $category->slug) }}" class="btn btn-outline-primary mt-2">
+            <a href="{{ url('category/' . $category->id) }}" class="btn btn-outline-primary mt-2">
               View Details
             </a>
+
           </div>
         </div>
       </div>

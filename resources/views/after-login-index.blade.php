@@ -55,30 +55,26 @@
 </style>
 
 <!-- Hero Section -->
+
 <section class="hero-section text-center text-lg-start">
   <div class="container">
     <div class="row align-items-center">
       <div class="col-lg-6 mb-4 mb-lg-0">
-        <h1 class="display-4 fw-bold">{{ $banner->title ?? 'Find Your Perfect Ride' }}</h1>
-        <p class="lead text-muted">
-          {{ $banner->subtitle ?? 'Explore stylish, durable, and high-performance bicycles for all your adventures.' }}
-        </p>
-        <a href="{{ $banner->button_link ?? url('/guest_city-bikes') }}"
-          class="btn btn-primary btn-lg mt-3">
-          {{ $banner->button_text ?? 'Browse Cycles' }}
+        <h1 class="display-4 fw-bold">{{ $banner->title }}</h1>
+        <p class="lead text-muted">{{ $banner->subtitle }}</p>
+        <a href="{{ $banner->button_link }}" class="btn btn-primary btn-lg mt-3">
+          {{ $banner->button_text }}
         </a>
       </div>
       <div class="col-lg-6 text-center">
-        <img src="{{ $banner && $banner->image ? asset('images/'.$banner->image) : asset('images/undraw_bike-ride_ba0o.svg') }}"
-          alt="Bike Image"
-          class="hero-img">
+        <img src="{{ asset('images/'.$banner->image) }}" alt="Bike Image" class="hero-img">
       </div>
     </div>
   </div>
 </section>
 
-<!-- Categories Section -->
-<!-- Categories Section -->
+
+
 <section class="py-5">
   <div class="container">
     <h2 class="text-center mb-5 fw-bold">Shop by Category</h2>
@@ -87,7 +83,7 @@
       @forelse($categories as $category)
       <div class="col-md-6 col-lg-3">
         <div class="card h-100 text-center p-3">
-          <a href="{{ route('category.show', $category->slug) }}">
+          <a href="{{ route('afterlogin.category.show', $category->id) }}">
             <img src="{{ asset('images/' . $category->image) }}"
               alt="{{ $category->name }}"
               class="card-img-top">

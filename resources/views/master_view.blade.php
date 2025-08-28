@@ -91,7 +91,7 @@
                         <ul class="dropdown-menu" aria-labelledby="bicyclesDropdown">
                             @foreach($categories as $category)
                                 <li>
-                                    <a class="dropdown-item" href="{{ route('afterlogin.category.show', $category->slug) }}">
+                                    <a class="dropdown-item" href="{{ route('afterlogin.category.show', $category->id) }}">
                                         {{ $category->name }}
                                     </a>
                                 </li>

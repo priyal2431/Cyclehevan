@@ -8,6 +8,7 @@ use App\Models\Register;
 use App\Models\Category;
 use App\Models\Product;
 use App\models\Contact;
+use App\models\Cart;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -184,12 +185,26 @@ class Admin_Controller extends Controller
 
 
 
-    public function product_index()
+    public function product_index(Request $request)
     {
-        $products = Product::with('category')->orderBy('id', 'desc')->get();
+        $query = Product::with('category')->orderBy('id', 'desc');
+
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%$search%")
+                    ->orWhere('description', 'like', "%$search%");
+            });
+        }
+
+        // 📌 Use pagination (10 per page)
+        $products = $query->paginate(10)->withQueryString();
+
         $categories = Category::all();
+
         return view('Admin.Admin_Add_Products', compact('products', 'categories'));
     }
+
 
     /**
      * Add new product
@@ -386,5 +401,40 @@ class Admin_Controller extends Controller
                 ->html($request->message); // Use ->html() instead of setBody
         });
         return back()->with('success', 'Reply sent successfully!');
+    }
+
+    public function cart_index()
+    {
+        // Group cart items by email
+        $carts = Cart::all()->groupBy('user_email');
+
+        return view('Admin.Admin_Cart', compact('carts'));
+    }
+
+    // Remove an item
+    public function Cart_destroy($id)
+    {
+        $cart = Cart::findOrFail($id);
+        $cart->delete();
+
+        return redirect()->route('admin.cart')->with('success', 'Item removed from cart.');
+    }
+    public function cart_update(Request $request, $id)
+    {
+        $request->validate([
+            'product_name' => 'required|string|max:255',
+            'product_price' => 'required|numeric|min:1',
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        $cart = Cart::findOrFail($id);
+
+        $cart->update([
+            'product_name' => $request->product_name,
+            'product_price' => $request->product_price,
+            'quantity' => $request->quantity,
+        ]);
+
+        return redirect()->route('admin.cart')->with('success', 'Cart item updated successfully.');
     }
 }

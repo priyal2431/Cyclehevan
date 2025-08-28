@@ -17,79 +17,25 @@ use App\Http\Controllers\Controller;
 */
 
 Route::get('/', [normal_user_controller::class, 'index'])->name('home');
-Route::get('/category/{slug}', [normal_user_controller::class, 'showCategory'])->name('category.show');
+Route::get('/category/{id}', [normal_user_controller::class, 'showCategory'])->name('category.show');
 
-// After-login
-Route::get('/home', [normal_user_controller::class, 'indexProduct'])->name('afterlogin.home');
-Route::get('/home/category/{slug}', [normal_user_controller::class, 'showCategoryAfterLogin'])->name('afterlogin.category.show');
-
-
-
-// routes/web.php
-Route::middleware(['auth'])->group(function () {
-    Route::get('/cart', [normal_user_controller::class, 'indexs'])->name('cart.index');
-    Route::post('/cart/add', [normal_user_controller::class, 'add'])->name('cart.add');
-    Route::delete('/cart/remove/{id}', [normal_user_controller::class, 'remove'])->name('cart.remove');
-    Route::post('/cart/{id}/increase', [normal_user_controller::class, 'increase'])->name('cart.increase');
-    Route::post('/cart/{id}/decrease', [normal_user_controller::class, 'decrease'])->name('cart.decrease');
+Route::get('/contact', function () {
+    return view('contact_us');
 });
-
-// Wishlist
-Route::get('/wishlist', [normal_user_controller::class, 'view_wishlist'])->name('wishlist.view');
-Route::post('/wishlist/add/{id}', [normal_user_controller::class, 'add_to_wishlist'])->name('wishlist.add');
-Route::post('/wishlist/remove/{id}', [normal_user_controller::class, 'remove_from_wishlist'])->name('wishlist.remove');
-
-
-
-
-
-
-Route::get('/guest-products', function () {
-    return view('guest_user_product');
-});
-
-Route::get('/guest_city-bikes', function () {
-    return view('guest_city_bikes');
-});
-
-Route::get('/guest_mountain-bikes', function () {
-    return view('guest_mtb_bikes');
-});
-
-Route::get('/guest_EV-bikes', function () {
-    return view('guest_EV_bikes');
-});
-
-Route::get('/guest_accessories', function () {
-    return view('guest_accessories');
-});
-
-Route::get('/guest_view_product', function () {
-    return view('guest_view_product');
-});
-Route::post('/guest_view_product', [normal_user_controller::class, 'review_form'])->name('review_form');
-
 
 Route::get('/sign-up', function () {
     return view('sign-up');
 });
-Route::post('/sign-up', [normal_user_controller::class, 'sign_up'])->name('sign_up');
-Route::get('verify-email/{token}', [normal_user_controller::class, 'verifyEmail'])->name('verify.email');
 
 Route::get('/login', [normal_user_controller::class, 'showLoginForm'])->name('login');
 Route::post('/login', [normal_user_controller::class, 'login'])->name('login.post');
 
-// Admin dashboard
-Route::get('/admin/dashboard', function () {
-    $banner = null; // or Banner::first()
-    return view('Admin.index');
-})->middleware('auth')->name('admin/dashboard');
+Route::get('/sign-up', function () {
+    return view('sign-up');
+});
 
-// User dashboard
-Route::get('/user/dashboard', function () {
-    $banner = null; // or Banner::first()
-    return view('after-login-index', compact('banner'));
-})->middleware('auth')->name('user/dashboard');
+Route::post('/sign-up', [normal_user_controller::class, 'sign_up'])->name('sign_up');
+Route::get('verify-email/{token}', [normal_user_controller::class, 'verifyEmail'])->name('verify.email');
 
 Route::get('/forgot-password', [normal_user_controller::class, 'showForgotForm'])->name('forgot.password');
 Route::post('/forgot-password', [normal_user_controller::class, 'sendOtp'])->name('forgot.password.send');
@@ -100,6 +46,33 @@ Route::post('/verify-otp', [normal_user_controller::class, 'verifyOtp'])->name('
 Route::get('/reset-password', [normal_user_controller::class, 'showResetForm'])->name('forgot.password.reset');
 Route::post('/reset-password', [normal_user_controller::class, 'resetPassword'])->name('forgot.password.update');
 
+// Guest Route Conpleted 
+
+// Login method Check The database User_type Column 
+//admin_user
+Route::get('/admin/dashboard', function () {
+    $banner = null; // or Banner::first()
+    return view('Admin.index');
+})->middleware('auth')->name('admin/dashboard');
+//Normal_user
+Route::get('/home1', function () {
+    $banner = null; // or Banner::first()
+    return redirect()->route('afterlogin.home');
+})->middleware('auth')->name('home1');
+
+
+// Normal_User
+    Route::middleware(['auth'])->group(function () {
+        Route::get('/home', [normal_user_controller::class, 'index_login'])->name('afterlogin.home');
+        Route::get('/categorys/{id}', [normal_user_controller::class, 'showCategoryAfterLogin'])->name('afterlogin.category.show');
+        Route::get('/cart', [normal_user_controller::class, 'indexs'])->name('cart.index');
+        Route::post('/cart/add', [normal_user_controller::class, 'add'])->name('cart.add');
+        Route::delete('/cart/remove/{id}', [normal_user_controller::class, 'remove'])->name('cart.remove');
+        Route::post('/cart/{id}/increase', [normal_user_controller::class, 'increase'])->name('cart.increase');
+        Route::post('/cart/{id}/decrease', [normal_user_controller::class, 'decrease'])->name('cart.decrease');
+});
+
+// this Route Normal But Static Website If Needed
 
 Route::get('/wishlist', function () {
     return view('wishlist');
@@ -141,9 +114,6 @@ Route::get('/view_product', function () {
 });
 Route::post('/view_product', [normal_user_controller::class, 'review_form'])->name('review_form');
 
-// Route::view('/forgot-password', 'forgot_password')->name('forgot_password_view');
-// Route::post('/forgot-password', [normal_user_controller::class, 'validate_mail_forgot_pass'])->name('forgot_password');
-
 Route::get('/contact', function () {
     return view('contact_us');
 });
@@ -178,9 +148,6 @@ Route::get('/admin/profile', function () {
     return view('Admin.Admin_Profile');
 });
 
-Route::get('/admin/cart', function () {
-    return view('Admin.Admin_Cart');
-});
 
 Route::get('/admin/review', function () {
     return view('Admin.Admin_Review');
@@ -238,7 +205,7 @@ Route::post('/admin/offers/update', [Admin_Controller::class, 'update_offer'])->
 Route::prefix('admin')->group(function () {
     Route::get('users', [Admin_Controller::class, 'index'])->name('users.index');
     Route::post('users/store', [Admin_Controller::class, 'store'])->name('users.store');
-    Route::put('users/update/{id}', [Admin_Controller::class, 'update'])->name('users.update'); // PUT
+    Route::put('users/update/{id}', [Admin_Controller::class, 'update'])->name('users.update'); 
     Route::delete('users/delete/{id}', [Admin_Controller::class, 'destroy'])->name('users.destroy');
 });
 
@@ -257,11 +224,15 @@ Route::post('admin/products/update', [Admin_Controller::class, 'product_update']
 Route::delete('admin/products/{id}', [Admin_Controller::class, 'product_delete'])->name('products.delete');
 
 
-// Show contact messages
 Route::get('/admin/contact', [Admin_Controller::class, 'contact_index'])->name('contact.index');
 
-// Delete a contact message
 Route::delete('/admin/contact/{id}', [Admin_Controller::class, 'contact_delete'])->name('contact.delete');
 
-// Send reply email
 Route::post('/admin/contact/reply', [Admin_Controller::class, 'contact_reply'])->name('contact.reply');
+
+Route::prefix('admin')->middleware('auth')->group(function () {
+    Route::get('/cart', [Admin_Controller::class, 'cart_index'])->name('admin.cart');
+    Route::delete('/cart/{id}', [Admin_Controller::class, 'cart_destroy'])->name('admin.cart.delete');
+    Route::put('/cart/{id}', [Admin_Controller::class, 'cart_update'])->name('admin.cart.update');
+});
+

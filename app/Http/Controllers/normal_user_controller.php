@@ -21,22 +21,6 @@ use App\Mail\VerifyEmail;
 class normal_user_controller extends Controller
 {
 
-
-
-    // public function login(Request $request)
-    // {
-
-    //     $request->validate([
-    //         'email' => 'required|email',
-    //         'password' => 'required | regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*[\d])(?=.*[]!@#$%^&*~`]).+$/|min:8',
-    //     ], [
-    //         'password.regex' => 'Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character (!@#$%^&*~`).',
-    //     ]);
-
-    //     return redirect('/home');
-    // }
-
-
     public function sign_up(Request $request)
     {
         // Validation rules
@@ -63,24 +47,28 @@ class normal_user_controller extends Controller
             $profilePath = $request->file('profile')->store('profiles', 'public');
         }
 
-        $user = Register::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'mobile' => $request->phone,
-            'address' => $request->address,
-            'city' => $request->city,
-            'state' => $request->state,
-            'pincode' => $request->pincode,
-            'gender' => $request->gender,
-            'profile_photos' => $profilePath,
-            'password' => Hash::make($request->password),
-            'verification_token' => Str::random(64),
-            'is_verified' => false,
-            'user_type' => 'user',
-        ]);
+        $user = new Register();
+        $user->name = $request->name;
+        $user->email = $request->email;
+        $user->mobile = $request->phone;
+        $user->address = $request->address;
+        $user->city = $request->city;
+        $user->state = $request->state;
+        $user->pincode = $request->pincode;
+        $user->gender = $request->gender;
+        $user->profile_photos = $profilePath;
+        $user->password = Hash::make($request->password);
+        $user->verification_token = Str::random(64);
+        $user->is_verified = false;
+        $user->user_type = 'user';
+        $user->save();
+
+        // Send verification email
         Mail::to($user->email)->send(new VerifyEmail($user));
+
         return redirect('/login')->with('success', 'Account created successfully! Please verify your email.');
     }
+
 
 
     public function verifyEmail($token)
@@ -119,10 +107,11 @@ class normal_user_controller extends Controller
         Session::put('reset_email', $request->email);
 
         // Send Email
-        Mail::raw("Your OTP code is: $otp", function ($message) use ($request) {
-            $message->to($request->email)
-                ->subject('Password Reset OTP');
-        });
+        Mail::send('emails.otp_send', ['otp' => $otp], function ($message) use ($request) {
+    $message->to($request->email)
+            ->subject('Password Reset OTP');
+});
+
 
         return redirect()->route('forgot.password.otp')->with('success', 'OTP sent to your email.');
     }
@@ -192,7 +181,7 @@ class normal_user_controller extends Controller
             if ($user->user_type === 'admin') {
                 return redirect()->route('admin/dashboard');
             } elseif ($user->user_type === 'user') {
-                return redirect()->route('user/dashboard');
+                return redirect()->route('home1');
             } else {
                 Auth::logout();
                 return redirect()->route('login')->withErrors([
@@ -277,15 +266,12 @@ class normal_user_controller extends Controller
             'message' => 'required|string|min:10',
         ]);
 
-        // Store in DB
         Contact::create($request->only(['name', 'email', 'subject', 'message']));
 
-        // Redirect to welcome (home) page with success message
         return redirect()->route('home')->with('success', 'Thanks! Your message has been sent.');
     }
 
 
-    // Guest homepage
     public function index()
     {
         $banner = Banner::first();
@@ -295,8 +281,7 @@ class normal_user_controller extends Controller
         return view('welcome', compact('banner', 'categories', 'products'));
     }
 
-    // After-login homepage
-    public function indexProduct()
+    public function index_login()
     {
         $banner = Banner::first();
         $categories = Category::all();
@@ -305,10 +290,9 @@ class normal_user_controller extends Controller
         return view('after-login-index', compact('banner', 'categories', 'products'));
     }
 
-    // Guest category page
-    public function showCategory($slug)
+    public function showCategory($id)
     {
-        $category = Category::where('slug', $slug)
+        $category = Category::where('id', $id)
             ->with('products')
             ->firstOrFail();
 
@@ -316,13 +300,12 @@ class normal_user_controller extends Controller
         $products = $category->products;
         $banner = Banner::first();
 
-        return view('product', compact('category', 'categories', 'products', 'banner'));
+        return view('products', compact('category', 'categories', 'products', 'banner'));
     }
 
-    // After-login category page
-    public function showCategoryAfterLogin($slug)
+    public function showCategoryAfterLogin($id)
     {
-        $category = Category::where('slug', $slug)
+        $category = Category::where('id', $id)
             ->with('products')
             ->firstOrFail();
 
@@ -334,7 +317,7 @@ class normal_user_controller extends Controller
     }
     public function add_to_wishlist($id)
     {
-        $product = Product::findOrFail($id);
+        $product = Product::find($id);
         $wishlist = session()->get('wishlist', []);
 
         if (!isset($wishlist[$id])) {
@@ -377,7 +360,6 @@ class normal_user_controller extends Controller
     }
 
 
-
     public function add(Request $request)
     {
         $request->validate([
@@ -405,25 +387,25 @@ class normal_user_controller extends Controller
         return redirect()->back()->with('success', 'Item removed!');
     }
     public function increase($id)
-{
-    $cart = Cart::findOrFail($id);
+    {
+        $cart = Cart::findOrFail($id);
 
-    // Get the related product
-    $product = Product::where('name', $cart->product_name)->first();
+        // Get the related product
+        $product = Product::where('name', $cart->product_name)->first();
 
-    if (!$product) {
-        return redirect()->back()->with('error', 'Product not found!');
+        if (!$product) {
+            return redirect()->back()->with('error', 'Product not found!');
+        }
+
+        // Check stock
+        if ($cart->quantity < $product->stock) {
+            $cart->quantity += 1;
+            $cart->save();
+            return redirect()->back()->with('success', 'Quantity increased!');
+        } else {
+            return redirect()->back()->with('error', 'Not enough stock available!');
+        }
     }
-
-    // Check stock
-    if ($cart->quantity < $product->stock) {
-        $cart->quantity += 1;
-        $cart->save();
-        return redirect()->back()->with('success', 'Quantity increased!');
-    } else {
-        return redirect()->back()->with('error', 'Not enough stock available!');
-    }
-}
 
 
     public function decrease($id)

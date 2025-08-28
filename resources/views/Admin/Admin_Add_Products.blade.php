@@ -40,16 +40,33 @@
         font-weight: 600;
         z-index: 1;
     }
+    .order-table td.description-cell {
+    max-width: 200px; /* adjust as needed */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+
 </style>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>All Products</h2>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal">+ Add Product</button>
+
+    <form action="{{ route('products.index') }}" method="GET" class="d-flex">
+        <input type="text" name="search" value="{{ request('search') }}" 
+               class="form-control me-2" placeholder="Search products...">
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+    </form>
+
+    <button class="btn btn-primary ms-3" data-bs-toggle="modal" data-bs-target="#addProductModal">+ Add Product</button>
 </div>
+
 
 @if(session('success'))
 <div class="alert alert-success">{{ session('success') }}</div>
 @endif
+
 
 <div class="order-table mt-3">
     <table>
@@ -71,14 +88,17 @@
                 <td>{{ $index+1 }}</td>
                 <td>
                     @if($product->image)
-                    <img src="{{ asset('uploads/products/'.$product->image) }}" style="height:60px;" class="rounded shadow-sm">
+                    <img src="{{ asset('images/'.$product->image) }}" style="height:60px;" class="rounded shadow-sm">
                     @else
                     <span class="text-muted">No Image</span>
                     @endif
                 </td>
                 <td>{{ $product->category->name ?? 'N/A' }}</td>
                 <td>{{ $product->name }}</td>
-                <td>{{ $product->description }}</td>
+                <td class="description-cell" title="{{ $product->description }}">
+    {{ $product->description }}
+</td>
+
                 <td>{{ $product->stock }}</td>
                 <td>₹{{ number_format($product->price,2) }}</td>
                 <td>
