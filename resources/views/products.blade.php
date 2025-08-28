@@ -1,130 +1,88 @@
-@extends('master_view')
+@extends('guest_master')
 
-@section('title', 'Welcome to CycleHevan')
+@section('title', $category->name . ' Bicycles')
 
 @section('content')
 <style>
-    
-        .product-card {
-            background-color: #fff;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 30px;
-            transition: box-shadow 0.3s ease-in-out;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-        }
+    .product-card {
+        background-color: #fff;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 30px;
+        transition: box-shadow 0.3s ease-in-out;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        display: flex;
+        flex-direction: column;
+    }
 
-        .product-card:hover {
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-        }
+    .product-card:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
 
-        .product-img {
-            border-radius: 10px;
-            height: 180px;
-            object-fit: cover;
-            width: 100%;
-        }
+    .product-img {
+        border-radius: 10px;
+        height: 190px;
+        width: 100%;
+        object-fit: contain;
+        object-position: center;
+        background-color: #fff;
+        display: block;
+    }
 
-        .icon-btn {
-            background: none;
-            border: none;
-            font-size: 1.2rem;
-            margin-right: 8px;
-            color: #333;
-        }
+    .icon-btn {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        margin-right: 8px;
+        color: #333;
+        cursor: pointer;
+    }
 
-        .icon-btn:hover {
-            color: #0d6efd;
-        }
+    .icon-btn:hover {
+        color: #0d6efd;
+    }
 
-        .rating {
-            color: #f4c150;
-        }
+    .rating {
+        color: #f4c150;
+    }
 
-        .product-info {
-            font-size: 0.9rem;
-        }
+    .product-info {
+        font-size: 0.9rem;
+    }
+
+    .actions {
+        margin-top: 10px;
+    }
 </style>
 
-    <!-- Products Section -->
-    <section class="py-5">
-        <div class="container">
-            <h3 class="mb-4 fw-bold">Explore Bicycles</h3>
-            <div class="row">
-
-                <!-- Product Card Example -->
-                <!-- Repeat this col block for multiple items -->
-                <div class="col-md-6 col-lg-3">
-                    <div class="product-card">
-                        <img src="{{ asset('images/undraw_bike-ride_ba0o.svg') }}" class="product-img" alt="Urban Glide 3000">
-                        <h5 class="mt-3">Urban Glide 3000</h5>
-                        <p class="text-muted mb-1">City Bike | 7-Speed</p>
-                        <p class="text-primary fw-semibold">₹14,999</p>
-                        <div class="product-info text-muted d-flex justify-content-between">
-                            <span class="rating">★★★★☆</span>
-                            <span>In Stock</span>
-                        </div>
-                        <div class="mt-2">
-                            <button class="icon-btn" title="Add to Cart"><i class="fas fa-cart-plus"></i></button>
-                            <button class="icon-btn" title="Add to Wishlist"><i class="fas fa-heart"></i></button>
-                        </div>
+<section class="py-5">
+    <div class="container">
+        <h3 class="mb-4 fw-bold">{{ $category->name }}</h3>
+        <div class="row">
+            @forelse($products as $product)
+            <div class="col-md-6 col-lg-3">
+                <div class="product-card">
+                    <a href="{{ url('/product/' . $product->id) }}">
+                        <img src="{{ asset('images/' . $product->image) }}"
+                            class="product-img"
+                            alt="{{ $product->name }}">
+                    </a>
+                    <h5 class="mt-3">{{ $product->name }}</h5>
+                    <p class="text-muted mb-1">{{ $product->category->name ?? 'Uncategorized' }}</p>
+                    <p class="text-primary fw-semibold">₹{{ number_format($product->price) }}</p>
+                    <div class="product-info text-muted d-flex justify-content-between">
+                        <span class="rating">★★★★☆</span>
+                        <span>{{ $product->stock > 0 ? 'In Stock' : 'Out of Stock' }}</span>
                     </div>
-                </div>
 
-                <!-- Clone and change info for other products -->
-                <div class="col-md-6 col-lg-3">
-                    <div class="product-card">
-                        <img src="{{ asset('images/undraw_bike-ride_ba0o.svg') }}" class="product-img" alt="Speedster 2000">
-                        <h5 class="mt-3">Speedster 2000</h5>
-                        <p class="text-muted mb-1">Racing | 21-Speed</p>
-                        <p class="text-primary fw-semibold">₹19,499</p>
-                        <div class="product-info text-muted d-flex justify-content-between">
-                            <span class="rating">★★★★★</span>
-                            <span>Only 3 left</span>
-                        </div>
-                        <div class="mt-2">
-                            <button class="icon-btn" title="Add to Cart"><i class="fas fa-cart-plus"></i></button>
-                            <button class="icon-btn" title="Add to Wishlist"><i class="fas fa-heart"></i></button>
-                        </div>
-                    </div>
                 </div>
-
-                <div class="col-md-6 col-lg-3">
-                    <div class="product-card">
-                        <img src="{{ asset('images/undraw_bike-ride_ba0o.svg') }}" class="product-img" alt="Road King 400">
-                        <h5 class="mt-3">Road King 400</h5>
-                        <p class="text-muted mb-1">Hybrid | Alloy Frame</p>
-                        <p class="text-primary fw-semibold">₹18,999</p>
-                        <div class="product-info text-muted d-flex justify-content-between">
-                            <span class="rating">★★★★☆</span>
-                            <span>In Stock</span>
-                        </div>
-                        <div class="mt-2">
-                            <button class="icon-btn" title="Add to Cart"><i class="fas fa-cart-plus"></i></button>
-                            <button class="icon-btn" title="Add to Wishlist"><i class="fas fa-heart"></i></button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-3">
-                    <div class="product-card">
-                        <img src="{{ asset('images/undraw_bike-ride_ba0o.svg') }}" class="product-img" alt="Mountain Beast X">
-                        <h5 class="mt-3">Mountain Beast X</h5>
-                        <p class="text-muted mb-1">MTB | 18-Speed</p>
-                        <p class="text-primary fw-semibold">₹22,799</p>
-                        <div class="product-info text-muted d-flex justify-content-between">
-                            <span class="rating">★★★☆☆</span>
-                            <span>Limited</span>
-                        </div>
-                        <div class="mt-2">
-                            <button class="icon-btn" title="Add to Cart"><i class="fas fa-cart-plus"></i></button>
-                            <button class="icon-btn" title="Add to Wishlist"><i class="fas fa-heart"></i></button>
-                        </div>
-                    </div>
-                </div>
-
             </div>
+            @empty
+            <div class="col-12">
+                <p>No products found in this category.</p>
+            </div>
+            @endforelse
         </div>
-    </section>
-
+    </div>
+</section>
 @endsection

@@ -64,22 +64,23 @@
                 <ul class="navbar-nav">
                     <li class="nav-item"><a class="nav-link active" href="{{ route('home') }}">Home</a></li>
                     <li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" href="#" id="bicyclesDropdown" 
-       role="button" data-bs-toggle="dropdown" aria-expanded="false">
-        Bicycles
-    </a>
-    <ul class="dropdown-menu" aria-labelledby="bicyclesDropdown">
-        @forelse($categories as $category)
-            <li>
-                <a class="dropdown-item" href="{{ route('category.show', $category->slug) }}">
-                    {{ $category->name }}
-                </a>
-            </li>
-        @empty
-            <li><span class="dropdown-item-text text-muted">No categories</span></li>
-        @endforelse
-    </ul>
-</li>
+                        <a class="nav-link dropdown-toggle" href="#" id="bicyclesDropdown"
+                            role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Bicycles
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="bicyclesDropdown">
+                            @forelse($categories as $category)
+                            <li>
+                                <a class="dropdown-item" href="{{ url('category/'.$category->id) }}">
+                                    {{ $category->name }}
+                                </a>
+                            </li>
+                            @empty
+                            <li><span class="dropdown-item-text text-muted">No categories</span></li>
+                            @endforelse
+                        </ul>
+
+                    </li>
 
                     <li class="nav-item"><a class="nav-link active" href="{{ url('contact') }}">Contact Us</a></li>
                     <li class="nav-item"><a class="nav-link active" href="{{ url('/login') }}">Login</a></li>
