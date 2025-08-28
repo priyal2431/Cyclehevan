@@ -120,16 +120,17 @@ class Admin_Controller extends Controller
 
         $token = Str::random(64);
 
-        Register::create([
-            'name'               => $request->name,
-            'email'              => $request->email,
-            'mobile'             => $request->mobile,
-            'user_type'          => $request->user_type,
-            'is_verified'        => $request->status === 'Active',
-            'profile_photos'     => $filename,
-            'password'           => Hash::make($request->password),
-            'verification_token' => $token,
-        ]);
+        $user = new Register();
+        $user->name               = $request->name;
+        $user->email              = $request->email;
+        $user->mobile             = $request->mobile;
+        $user->user_type          = $request->user_type;
+        $user->is_verified        = $request->status === 'Active';
+        $user->profile_photos     = $filename;
+        $user->password           = Hash::make($request->password);
+        $user->verification_token = $token;
+        $user->save();
+
 
         return redirect()->route('users.index')->with('success', 'User added successfully!');
     }
