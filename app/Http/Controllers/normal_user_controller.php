@@ -231,7 +231,7 @@ class normal_user_controller extends Controller
     public function edt_password(Request $request)
     {
         $valid = $request->validate([
-            'password' => 'required | regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*[\d])(?=.*[]!@#$%^&*~`]).+$/|min:8',
+            'password' => 'required | regex:/^(?=.[A-Z])(?=.[a-z])(?=.[\d])(?=.[]!@#$%^&*~`]).+$/|min:8',
         ]);
         return redirect('/profile');
     }
@@ -239,9 +239,9 @@ class normal_user_controller extends Controller
     public function changePassword(Request $request)
     {
         $request->validate([
-            'current_password' => 'required|regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*[\d])(?=.*[]!@#$%^&*~`]).+$/|min:8',
-            'new_password' => 'required|regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*[\d])(?=.*[]!@#$%^&*~`]).+$/|min:8|different:current_password',
-            'confirm_password' => 'required|regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*[\d])(?=.*[]!@#$%^&*~`]).+$/|same:new_password',
+            'current_password' => 'required|regex:/^(?=.[A-Z])(?=.[a-z])(?=.[\d])(?=.[]!@#$%^&*~`]).+$/|min:8',
+            'new_password' => 'required|regex:/^(?=.[A-Z])(?=.[a-z])(?=.[\d])(?=.[]!@#$%^&*~`]).+$/|min:8|different:current_password',
+            'confirm_password' => 'required|regex:/^(?=.[A-Z])(?=.[a-z])(?=.[\d])(?=.[]!@#$%^&*~`]).+$/|same:new_password',
         ]);
 
         return redirect('/profile');
@@ -266,7 +266,13 @@ class normal_user_controller extends Controller
             'message' => 'required|string|min:10',
         ]);
 
-        Contact::create($request->only(['name', 'email', 'subject', 'message']));
+        $contact = new Contact();
+        $contact->name = $request->name;
+        $contact->email = $request->email;
+        $contact->subject = $request->subject;
+        $contact->message = $request->message;
+        $contact->save();
+
 
         return redirect()->route('home')->with('success', 'Thanks! Your message has been sent.');
     }
@@ -370,13 +376,14 @@ class normal_user_controller extends Controller
             'quantity' => 'required|integer|min:1',
         ]);
 
-        Cart::create([
-            'user_email' => $request->user_email,
-            'product_name' => $request->product_name,
-            'product_img' => $request->product_img,
-            'product_price' => $request->product_price,
-            'quantity' => $request->quantity,
-        ]);
+        $cart = new Cart();
+        $cart->user_email    = $request->user_email;
+        $cart->product_name  = $request->product_name;
+        $cart->product_img   = $request->product_img;
+        $cart->product_price = $request->product_price;
+        $cart->quantity      = $request->quantity;
+        $cart->save();
+
 
         return redirect()->back()->with('success', 'Item added to cart!');
     }
